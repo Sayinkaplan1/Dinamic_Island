@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iOS Dynamic Island for Windows</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="island-wrapper">
+        <!-- Main Dynamic Island Pill / Card -->
+        <div id="island" class="island compact theme-jojo">
+            
+            <!-- BACKGROUND LAYER (Custom Video, Image, Themes) -->
+            <div id="island-bg-layer" class="island-bg-layer theme-jojo">
+                <video id="island-bg-video" class="island-bg-video hidden" autoplay loop muted playsinline></video>
+                <div id="island-bg-image" class="island-bg-image hidden"></div>
+                <div id="island-bg-overlay" class="island-bg-overlay"></div>
+            </div>
+
+            <!-- OPEN / CLOSE TRANSITION ANIMATION OVERLAY -->
+            <div id="anim-overlay" class="anim-overlay hidden">
+                <div id="anim-content" class="anim-content"></div>
+            </div>
+
+            <!-- DROP ZONE OVERLAY (NotchNook / DynamicWin File Tray Drop Target) -->
+            <div id="drop-zone-overlay" class="drop-zone-overlay hidden">
+                <div class="drop-zone-content">
+                    <svg class="drop-icon" viewBox="0 0 24 24" width="28" height="28">
+                        <path fill="currentColor" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                    </svg>
+                    <span class="drop-text">Drop Files on Dynamic Island 📥</span>
+                </div>
+            </div>
+
+            <!-- COMPACT VIEW (Default Pill) -->
+            <div id="compact-view" class="view-section">
+                <!-- Left: Artwork or Clock -->
+                <div class="compact-left">
+                    <div id="compact-art-wrapper" class="art-circle">
+                        <img id="compact-album-art" src="" alt="Art" class="hidden">
+                        <div id="compact-icon-fallback" class="icon-fallback">
+                            <svg class="music-note-icon" viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center: Marquee Title/Artist OR Volume HUD -->
+                <div id="compact-center" class="compact-center">
+                    <div id="text-marquee" class="text-marquee">
+                        <span id="compact-title" class="title-text">Dio vs Jotaro</span>
+                        <span class="dot-separator">•</span>
+                        <span id="compact-artist" class="artist-text">★ Stand Battle (Za Warudo)</span>
+                    </div>
+
+                    <!-- Dynamic Volume Pill HUD (Triggers when master volume changes) -->
+                    <div id="compact-volume-hud" class="compact-volume-hud hidden">
+                        <span id="vol-hud-icon" class="vol-hud-icon">🔊</span>
+                        <div class="vol-hud-track">
+                            <div id="vol-hud-fill" class="vol-hud-fill" style="width: 50%;"></div>
+                        </div>
+                        <span id="vol-hud-pct" class="vol-hud-pct">50%</span>
+                    </div>
+                </div>
+
+                <!-- Right: Waveform, Status Badges, Battery, Privacy Dots -->
+                <div class="compact-right">
+                    <!-- Active Running Timer badge -->
+                    <span id="compact-timer-badge" class="compact-badge timer-badge hidden" title="Active Timer">⏱️ 05:00</span>
+
+                    <!-- Battery Status -->
+                    <span id="compact-battery" class="compact-badge battery-badge" title="Battery Status">
+                        <span id="battery-icon">🔋</span>
+                        <span id="battery-pct">--%</span>
+                    </span>
+
+                    <!-- Equalizer Waveform -->
+                    <div id="waveform" class="waveform-container playing">
+                        <span class="bar bar-1"></span>
+                        <span class="bar bar-2"></span>
+                        <span class="bar bar-3"></span>
+                        <span class="bar bar-4"></span>
+                    </div>
+                    <div id="compact-paused-icon" class="paused-glyph hidden">
+                        <svg viewBox="0 0 24 24" width="14" height="14">
+                            <path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                    </div>
+
+                    <!-- Hardware Privacy Dots (Camera / Microphone in use) -->
+                    <div id="compact-dots" class="compact-dots">
+                        <span id="dot-mic" class="status-dot dot-orange hidden" title="Microphone in use 🎙️"></span>
+                        <span id="dot-cam" class="status-dot dot-green hidden" title="Camera in use 📷"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPANDED VIEW (When Hovered / Clicked) -->
+            <div id="expanded-view" class="view-section">
+                
+                <!-- Header: Source App, iOS Drag Pill & Compact Widget Switcher -->
+                <div class="expanded-header">
+                    <!-- Left: Source / Mode Indicator Badge -->
+                    <div class="header-left">
+                        <div class="source-badge" id="source-badge">
+                            <span id="source-app-icon" class="badge-icon"></span>
+                            <span id="source-app-name" class="badge-name">Spotify</span>
+                        </div>
+                    </div>
+
+                    <!-- Center: iOS Pill Drag Grabber -->
+                    <div id="drag-handle" class="drag-handle" title="Drag Island anywhere">
+                        <div class="drag-pill"></div>
+                    </div>
+
+                    <!-- Right: Widget Mode Pills & Action Icons -->
+                    <div class="header-right">
+                        <div class="widget-nav-pills" id="widget-nav-pills">
+                            <button class="widget-pill-btn active" data-widget="media" title="Now Playing">
+                                <span class="w-icon">🎵</span>
+                            </button>
+                            <button class="widget-pill-btn" data-widget="tray" title="File Shelf">
+                                <span class="w-icon">📁</span>
+                                <span id="tray-count-badge" class="badge-num hidden">0</span>
+                            </button>
+                            <button class="widget-pill-btn" data-widget="timer" title="Timer & Stopwatch">
+                                <span class="w-icon">⏱️</span>
+                            </button>
+                            <button class="widget-pill-btn" data-widget="weather" title="Weather">
+                                <span class="w-icon">🌤️</span>
+                            </button>
+                            <button class="widget-pill-btn" data-widget="shortcuts" title="Quick Launcher">
+                                <span class="w-icon">🚀</span>
+                            </button>
+                            <button class="widget-pill-btn" data-widget="calendar" title="Calendar">
+                                <span class="w-icon">📅</span>
+                            </button>
+                        </div>
+
+                        <div class="header-divider"></div>
+
+                        <div class="header-actions">
+                            <button id="btn-pin" class="btn-icon" title="Keep Island Open">
+                                <svg viewBox="0 0 24 24" width="13" height="13">
+                                    <path fill="currentColor" d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/>
+                                </svg>
+                            </button>
+                            <button id="btn-settings" class="btn-icon" title="Settings & Themes">
+                                <svg viewBox="0 0 24 24" width="13" height="13">
+                                    <path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                                </svg>
+                            </button>
+                            <button id="btn-collapse" class="btn-icon" title="Collapse Island">
+                                <svg viewBox="0 0 24 24" width="13" height="13">
+                                    <path fill="currentColor" d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WIDGET PANES CONTAINER -->
+                <div class="widget-panes-wrapper" id="widget-panes-wrapper">
+
+                    <!-- PANE 1: MEDIA PLAYER -->
+                    <div id="pane-media" class="widget-pane active">
+                        <!-- Main Content: Big Artwork + Track Info -->
+                        <div class="expanded-content">
+                            <div class="artwork-container">
+                                <div id="artwork-glow" class="artwork-glow hidden"></div>
+                                <img id="expanded-album-art" src="" alt="Album Art" class="hidden">
+                                <div id="expanded-art-fallback" class="art-fallback-big">
+                                    <svg viewBox="0 0 24 24" width="32" height="32">
+                                        <path fill="currentColor" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="track-details">
+                                <div id="expanded-title-row" class="title-row">
+                                    <div id="expanded-title-track" class="marquee-track">
+                                        <span id="expanded-title" class="track-title">Ready</span>
+                                    </div>
+                                </div>
+                                <div id="expanded-artist-row" class="artist-row">
+                                    <div id="expanded-artist-track" class="marquee-track">
+                                        <span id="expanded-artist" class="track-artist">Waiting for media</span>
+                                        <span id="expanded-album" class="track-album hidden">• Album</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Timeline / Scrubber -->
+                        <div class="timeline-container">
+                            <div class="progress-bar-track" id="progress-bar-track">
+                                <div class="progress-bar-fill" id="progress-bar-fill"></div>
+                            </div>
+                            <div class="time-labels">
+                                <span id="current-time">0:00</span>
+                                <span id="total-time">0:00</span>
+                            </div>
+                        </div>
+
+                        <!-- Playback & Volume Controls Row -->
+                        <div class="controls-row">
+                            <div class="media-buttons">
+                                <button id="btn-prev" class="ctrl-btn" title="Previous Track">
+                                    <svg viewBox="0 0 24 24" width="18" height="18">
+                                        <path fill="currentColor" d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                                    </svg>
+                                </button>
+                                <button id="btn-play-pause" class="ctrl-btn play-pause-btn" title="Play / Pause">
+                                    <svg id="icon-play" viewBox="0 0 24 24" width="22" height="22">
+                                        <path fill="currentColor" d="M8 5v14l11-7z"/>
+                                    </svg>
+                                    <svg id="icon-pause" viewBox="0 0 24 24" width="22" height="22" class="hidden">
+                                        <path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                                    </svg>
+                                </button>
+                                <button id="btn-next" class="ctrl-btn" title="Next Track">
+                                    <svg viewBox="0 0 24 24" width="18" height="18">
+                                        <path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="volume-container">
+                                <button id="btn-mute" class="volume-icon-btn" title="Mute / Unmute">
+                                    <svg id="icon-volume-high" viewBox="0 0 24 24" width="16" height="16">
+                                        <path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                    </svg>
+                                    <svg id="icon-volume-muted" viewBox="0 0 24 24" width="16" height="16" class="hidden">
+                                        <path fill="currentColor" d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                                    </svg>
+                                </button>
+                                <div class="slider-wrapper">
+                                    <input type="range" id="volume-slider" min="0" max="100" value="50" step="1" title="Volume">
+                                </div>
+                                <span id="volume-percent" class="volume-text">50%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANE 2: FILE TRAY (NotchNook & DynamicWin File Shelf) -->
+                    <div id="pane-tray" class="widget-pane">
+                        <div class="tray-pane-header">
+                            <span class="tray-title">📁 File Shelf</span>
+                            <div class="tray-actions">
+                                <button id="btn-tray-add" class="tray-btn-sm" title="Add File">➕ Add File</button>
+                                <button id="btn-tray-clear" class="tray-btn-sm btn-danger" title="Clear Shelf">🗑️ Clear</button>
+                            </div>
+                        </div>
+                        <div id="tray-empty-hint" class="tray-empty-hint">
+                            <span class="hint-icon">📥</span>
+                            <span class="hint-text">Drag and drop files from desktop or folder onto the Island.</span>
+                            <span class="hint-sub">You can drag files out from here into any app (Discord, WhatsApp, Explorer).</span>
+                        </div>
+                        <div id="tray-files-list" class="tray-files-list hidden">
+                            <!-- Dynamically populated files -->
+                        </div>
+                    </div>
+
+                    <!-- PANE 3: TIMER & STOPWATCH -->
+                    <div id="pane-timer" class="widget-pane">
+                        <div class="timer-mode-selector">
+                            <button id="btn-mode-countdown" class="timer-mode-btn active">⏱️ Countdown</button>
+                            <button id="btn-mode-stopwatch" class="timer-mode-btn">⏲️ Stopwatch</button>
+                        </div>
+                        <!-- Countdown View -->
+                        <div id="timer-countdown-view" class="timer-view active">
+                            <div class="timer-display-wrap">
+                                <span id="countdown-display" class="timer-big-text">05:00</span>
+                                <div class="timer-presets">
+                                    <button class="btn-timer-preset" data-min="1">1m</button>
+                                    <button class="btn-timer-preset active" data-min="5">5m</button>
+                                    <button class="btn-timer-preset" data-min="15">15m</button>
+                                    <button class="btn-timer-preset" data-min="25">🍅 25m</button>
+                                </div>
+                            </div>
+                            <div class="timer-controls">
+                                <button id="btn-timer-toggle" class="btn-timer-action btn-timer-primary">▶ Start</button>
+                                <button id="btn-timer-reset" class="btn-timer-action">↺ Reset</button>
+                            </div>
+                        </div>
+                        <!-- Stopwatch View -->
+                        <div id="timer-stopwatch-view" class="timer-view">
+                            <div class="timer-display-wrap">
+                                <span id="stopwatch-display" class="timer-big-text">00:00.00</span>
+                            </div>
+                            <div class="timer-controls">
+                                <button id="btn-sw-toggle" class="btn-timer-action btn-timer-primary">▶ Start</button>
+                                <button id="btn-sw-reset" class="btn-timer-action">↺ Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANE 4: WEATHER -->
+                    <div id="pane-weather" class="widget-pane">
+                        <div class="weather-header-row">
+                            <span id="weather-city-name" class="weather-city">📍 London</span>
+                            <button id="btn-weather-change-city" class="weather-change-btn" title="Change City">Change</button>
+                        </div>
+                        <div class="weather-main-row">
+                            <div class="weather-big-temp-wrap">
+                                <span id="weather-temp-icon" class="weather-icon">☀️</span>
+                                <span id="weather-temp-val" class="weather-temp">--°C</span>
+                            </div>
+                            <div class="weather-desc-wrap">
+                                <span id="weather-desc" class="weather-desc">Loading...</span>
+                                <div class="weather-metrics">
+                                    <span id="weather-wind">💨 -- km/h</span>
+                                    <span id="weather-humidity">💧 --%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="weather-status-footer">
+                            <span id="weather-update-time">Live Open-Meteo Weather</span>
+                            <button id="btn-weather-refresh" class="weather-refresh-btn" title="Refresh">🔄</button>
+                        </div>
+                    </div>
+
+                    <!-- PANE 5: SHORTCUTS (APP LAUNCHER) -->
+                    <div id="pane-shortcuts" class="widget-pane">
+                        <div class="shortcuts-header">
+                            <span class="shortcuts-title">🚀 Quick Launcher</span>
+                            <button id="btn-add-custom-shortcut" class="shortcuts-add-btn">➕ Add Custom</button>
+                        </div>
+                        <div class="shortcuts-grid" id="shortcuts-grid">
+                            <button class="shortcut-item" data-app="notepad">
+                                <span class="sh-icon">📝</span>
+                                <span class="sh-label">Notepad</span>
+                            </button>
+                            <button class="shortcut-item" data-app="calc">
+                                <span class="sh-icon">🧮</span>
+                                <span class="sh-label">Calculator</span>
+                            </button>
+                            <button class="shortcut-item" data-app="cmd">
+                                <span class="sh-icon">💻</span>
+                                <span class="sh-label">Terminal</span>
+                            </button>
+                            <button class="shortcut-item" data-app="taskmgr">
+                                <span class="sh-icon">⚙️</span>
+                                <span class="sh-label">Task Manager</span>
+                            </button>
+                            <button class="shortcut-item" data-app="explorer">
+                                <span class="sh-icon">📁</span>
+                                <span class="sh-label">File Explorer</span>
+                            </button>
+                            <button class="shortcut-item" data-app="browser">
+                                <span class="sh-icon">🌐</span>
+                                <span class="sh-label">Browser</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PANE 6: CALENDAR -->
+                    <div id="pane-calendar" class="widget-pane">
+                        <div class="calendar-header">
+                            <button id="btn-cal-prev" class="cal-nav-btn">‹</button>
+                            <span id="cal-month-year" class="cal-title">October 2026</span>
+                            <button id="btn-cal-next" class="cal-nav-btn">›</button>
+                        </div>
+                        <div class="calendar-weekdays">
+                            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+                        </div>
+                        <div id="calendar-days-grid" class="calendar-days-grid">
+                            <!-- Populated with day numbers -->
+                        </div>
+                        <div class="calendar-footer">
+                            <span id="cal-today-str">Monday, October 12, 2026</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- SETTINGS OVERLAY PANEL WITH TABS -->
+            <div id="settings-panel" class="settings-panel hidden">
+                <div class="settings-header">
+                    <div class="settings-nav-tabs">
+                        <button class="settings-tab-btn active" data-tab="general">⚙️ General</button>
+                        <button class="settings-tab-btn" data-tab="theme">🎨 Themes & Style</button>
+                    </div>
+                    <button id="btn-close-settings" class="btn-icon" title="Close Settings">✕</button>
+                </div>
+
+                <div class="settings-body">
+                    <!-- TAB 1: GENERAL -->
+                    <div id="tab-pane-general" class="tab-pane active">
+                        <div class="settings-group">
+                            <label>Screen Position</label>
+                            <div class="preset-buttons">
+                                <button class="btn-preset active" data-preset="top-center">Top Center</button>
+                                <button class="btn-preset" data-preset="top-left">Top Left</button>
+                                <button class="btn-preset" data-preset="top-right">Top Right</button>
+                                <button class="btn-preset" data-preset="bottom-center">Bottom Center</button>
+                            </div>
+                            <button id="btn-reset-pos" class="btn-action">Reset to Default Position</button>
+                        </div>
+
+                        <div class="settings-group">
+                            <label>Island Scale: <span id="scale-label">100%</span></label>
+                            <input type="range" id="scale-slider" min="80" max="120" value="100" step="5">
+                        </div>
+
+                        <div class="settings-group">
+                            <div class="toggle-row">
+                                <span>Expand on Hover</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="chk-hover" checked>
+                                    <span class="slider-toggle"></span>
+                                </label>
+                            </div>
+                            <div class="toggle-row">
+                                <span>Auto-Hide When Idle</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="chk-autohide">
+                                    <span class="slider-toggle"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-hint">
+                            💡 <b>Shortcuts & Tips:</b><br>
+                            • Press <b>Ctrl + Alt + Space</b> or <b>Ctrl + Shift + Space</b> anywhere to toggle the Island.<br>
+                            • Drag and drop files onto the Island to save them in your <b>File Shelf</b>.<br>
+                            • Scroll your mouse wheel over the Island to adjust system volume.
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: THEMES & BACKGROUND -->
+                    <div id="tab-pane-theme" class="tab-pane">
+                        <div class="settings-group">
+                            <div class="theme-section-header">
+                                <label>🌟 Built-in Themes</label>
+                            </div>
+                            <div class="theme-preset-grid">
+                                <button class="btn-theme-preset active" data-theme="jojo">
+                                    <span class="theme-chip chip-jojo"></span> ⚡ Dio vs Jotaro
+                                </button>
+                                <button class="btn-theme-preset" data-theme="hinokami">
+                                    <span class="theme-chip chip-hinokami"></span> 🔥 Hinokami
+                                </button>
+                                <button class="btn-theme-preset" data-theme="oled-black">
+                                    <span class="theme-chip chip-oled"></span> OLED Black
+                                </button>
+                                <button class="btn-theme-preset" data-theme="frosted-glass">
+                                    <span class="theme-chip chip-glass"></span> Frosted Glass
+                                </button>
+                                <button class="btn-theme-preset" data-theme="cyber-neon">
+                                    <span class="theme-chip chip-cyber"></span> Cyberpunk Neon
+                                </button>
+                                <button class="btn-theme-preset" data-theme="sakura-glow">
+                                    <span class="theme-chip chip-sakura"></span> Sakura Glow
+                                </button>
+                                <button class="btn-theme-preset" data-theme="aurora">
+                                    <span class="theme-chip chip-aurora"></span> Aurora Borealis
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="settings-group">
+                            <div class="theme-section-header">
+                                <label>🎨 Saved Custom Themes</label>
+                                <span class="custom-themes-count" id="custom-themes-count">0 themes</span>
+                            </div>
+                            <div id="custom-themes-container" class="custom-themes-grid">
+                                <!-- Dynamically populated themes -->
+                            </div>
+                        </div>
+
+                        <div class="settings-group">
+                            <label>Add Background / Custom Theme</label>
+                            <div class="file-picker-row">
+                                <button id="btn-choose-bg-image" class="btn-picker">🖼️ Choose Image & Save</button>
+                                <button id="btn-choose-bg-video" class="btn-picker">🎥 Choose Video (.mp4/.webm)</button>
+                                <button id="btn-clear-bg" class="btn-picker btn-picker-danger" title="Reset to default theme">🗑️ Reset</button>
+                            </div>
+                            <div id="bg-file-name" class="file-name-label">Default theme active</div>
+                            <div id="adaptive-palette-row" class="adaptive-palette-row hidden">
+                                <span class="adaptive-label">✨ Auto Ambient Glow:</span>
+                                <div class="adaptive-chips-wrap">
+                                    <span id="chip-primary" class="adaptive-chip" title="Primary Neon Color"></span>
+                                    <span id="chip-secondary" class="adaptive-chip" title="Secondary Neon Color"></span>
+                                </div>
+                                <span id="adaptive-status" class="adaptive-status">Active</span>
+                            </div>
+                        </div>
+
+                        <div class="settings-group">
+                            <label>Background Opacity: <span id="bg-opacity-label">85%</span></label>
+                            <input type="range" id="bg-opacity-slider" min="20" max="100" value="85" step="5">
+                        </div>
+
+                        <div class="settings-group">
+                            <label>Background Blur: <span id="bg-blur-label">0px</span></label>
+                            <input type="range" id="bg-blur-slider" min="0" max="25" value="0" step="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>

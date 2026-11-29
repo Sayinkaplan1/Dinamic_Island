@@ -1,0 +1,21 @@
+{
+  "name": "dynamic-island-windows",
+  "version": "1.0.0",
+  "description": "iOS Style Dynamic Island for Windows with YouTube, Spotify, and System Media Integration",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": ["dynamic-island", "windows", "media-player", "spotify", "youtube"],
+  "author": "Sayinkaplan1",
+  "license": "MIT",
+  "homepage": "https://github.com/Sayinkaplan1/Dinamic_Island#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sayinkaplan1/Dinamic_Island.git"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
