@@ -1,3 +1,7 @@
+<p align="right">
+  🇹🇷 <strong>Türkçe</strong> | 🇬🇧 <a href="README.en.md">English</a>
+</p>
+
 # 🏝️ Windows İçin Dinamik Ada (Dynamic Island)
 
 Windows 10 / 11 için iPhone 14/15/16 Pro serisindeki Dinamik Ada'dan, macOS NotchNook ve [DynamicWin](https://github.com/FlorianButz/DynamicWin) projelerinden ilham alan; akıcı animasyonlu, tema destekli **Dinamik Ada (Dynamic Island)** uygulaması.
